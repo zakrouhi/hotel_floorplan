@@ -1,1 +1,121 @@
 @import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", "IBM Plex Sans", sans-serif;
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  --color-abyss: #0B111B;
+  --color-panel: #101927;
+  --color-panel2: #172334;
+  --color-edge: #24344C;
+  --color-edge2: #33475F;
+  --color-fog: #E9EFF7;
+  --color-muted: #8CA0B8;
+  --color-dim: #5E7390;
+  --color-amber: #FFB454;
+  --color-jade: #45D6C4;
+  --color-heat: #FF7A59;
+  --color-leaf: #7CD992;
+  --color-alarm: #FF5F56;
+  --color-azure: #6FB1FF;
+}
+
+html, body, #root { height: 100%; }
+
+body {
+  color: var(--color-fog);
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(1100px 520px at 88% -12%, rgba(69, 214, 196, 0.07), transparent 62%),
+    radial-gradient(950px 640px at 4% 110%, rgba(255, 180, 84, 0.07), transparent 60%),
+    var(--color-abyss);
+  background-attachment: fixed;
+}
+
+::selection { background: rgba(255, 180, 84, 0.3); }
+
+/* ————— texture & ambiance ————— */
+.noise {
+  position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.blueprint {
+  background-image:
+    linear-gradient(rgba(111, 177, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(111, 177, 255, 0.05) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.scanline {
+  position: absolute; left: 0; right: 0; height: 110px; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(111, 177, 255, 0.06), transparent);
+  animation: scanY 11s linear infinite;
+}
+
+/* ————— keyframes ————— */
+@keyframes scanY { 0% { top: -18%; } 100 { top: 112%; } }
+@keyframes dashFlow { to { stroke-dashoffset: -76; } }
+@keyframes selDash { to { stroke-dashoffset: -56; } }
+@keyframes pulseDot {
+  0% { transform: scale(0.55); opacity: 0.9; }
+  75% { transform: scale(2.1); opacity: 0; }
+  100% { transform: scale(2.1); opacity: 0; }
+}
+@keyframes glowPulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.85; } }
+@keyframes liftCar { 0%, 12% { transform: translateY(0); } 45%, 60% { transform: translateY(106px); } 92%, 100% { transform: translateY(0); } }
+@keyframes popIn { from { transform: translateY(5px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes feedIn { from { transform: translateX(-8px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes panelIn { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes blinkSoft { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+.corridor-dash { animation: dashFlow 4s linear infinite; }
+.sel-dash { stroke-dasharray: 9 7; animation: selDash 1.4s linear infinite; }
+.lamp-glow { animation: glowPulse 3.2s ease-in-out infinite; }
+.lift-car { transform-box: fill-box; animation: liftCar 7s ease-in-out infinite; }
+.pop-in { animation: popIn 0.3s ease both; }
+.feed-in { animation: feedIn 0.3s ease both; }
+.panel-in { animation: panelIn 0.28s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+.blink-soft { animation: blinkSoft 2s ease-in-out infinite; }
+
+.pulse-halo {
+  transform-box: fill-box; transform-origin: center;
+  animation: pulseDot 1.8s ease-out infinite;
+}
+
+.room-g { cursor: pointer; }
+.room-g .room-bg { transition: stroke 0.2s ease, fill 0.2s ease, filter 0.2s ease; }
+.room-g:hover .room-bg { filter: brightness(1.35); }
+svg text { user-select: none; }
+
+/* ————— sliders ————— */
+input[type="range"].ctl {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 7px; border-radius: 999px; outline: none;
+  background: linear-gradient(to right, var(--acc, #FFB454) var(--fill, 50%), #24344C var(--fill, 50%));
+}
+input[type="range"].ctl::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: #E9EFF7; border: 4px solid var(--acc, #FFB454);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55); cursor: pointer;
+  transition: transform 0.15s ease;
+}
+input[type="range"].ctl::-webkit-slider-thumb:active { transform: scale(1.18); }
+input[type="range"].ctl::-moz-range-thumb {
+  width: 15px; height: 15px; border-radius: 50%;
+  background: #E9EFF7; border: 4px solid var(--acc, #FFB454);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55); cursor: pointer;
+}
+input[type="range"].ctl::-moz-range-track {
+  height: 7px; border-radius: 999px; background: #24344C;
+}
+input[type="range"].ctl::-moz-range-progress {
+  height: 7px; border-radius: 999px; background: var(--acc, #FFB454);
+}
+
+/* ————— scrollbar ————— */
+.scroll-slim { scrollbar-width: thin; scrollbar-color: #24344C transparent; }
+.scroll-slim::-webkit-scrollbar { width: 7px; height: 7px; }
+.scroll-slim::-webkit-scrollbar-thumb { background: #24344C; border-radius: 99px; }
+.scroll-slim::-webkit-scrollbar-thumb:hover { background: #33475F; }
+.scroll-slim::-webkit-scrollbar-track { background: transparent; }
